@@ -1,0 +1,17 @@
+.env
+*.key
+__pycache__/
+*.pyc
+wandb/
+*.ckpt
+*.h5
+lightning_logs/
+outputs/
+.claude
+.attention-gym
+out/
+results/
+runs/
+wandb_logs/
+attention-gym/
+CLAUDE.md

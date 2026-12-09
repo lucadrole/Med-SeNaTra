@@ -1,0 +1,19 @@
+# Fast smoke run — layer on top of base.yaml:
+#   python scripts/train.py fit --config configs/base.yaml --config configs/experiments/debug.yaml
+#
+# Overrides scalars only (they merge cleanly over base).
+
+model:
+  init_args:
+    load_backbone_ckp: false   # don't require the imagenet ckpt for a quick test
+
+data:
+  init_args:
+    batch_size: 4
+    num_workers: 0             # single-process HDF5 read, easiest to debug
+
+trainer:
+  max_epochs: 2
+  limit_train_batches: 5
+  limit_val_batches: 5
+  # Inherits base.yaml's CSVLogger — no network / account needed for a quick test.

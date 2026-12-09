@@ -1,0 +1,8 @@
+# Example --test_sets spec for scripts/evaluate.py. Fill in path/path_2 with
+# your own held-out HDF5 file(s) (see README's "File paths you need to set").
+test_sets:
+  - name: test_t1
+    path: /path/to/test_data_t1.hdf5
+    path_2: /path/to/test_data_t2.hdf5
+    name_2: t2
+    volume_depth: 256

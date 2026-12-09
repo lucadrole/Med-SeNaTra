@@ -1,0 +1,15 @@
+# Opt into Weights & Biases logging instead of the default CSVLogger. Requires
+# `pip install wandb` and `wandb login` (or WANDB_API_KEY) beforehand.
+#
+#   python scripts/train.py fit --config configs/base.yaml --config configs/experiments/wandb.yaml
+#
+trainer:
+  logger:
+    - class_path: lightning.pytorch.loggers.WandbLogger
+      init_args:
+        project: senatra
+        entity: null  # set to your own wandb entity, or leave null for your default
+        save_dir: wandb_logs/
+        log_model: false
+        offline: false
+        resume: allow

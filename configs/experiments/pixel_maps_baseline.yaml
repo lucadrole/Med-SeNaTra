@@ -1,0 +1,26 @@
+# Native-segmentation baseline: hard pixel_maps upsampling, single main head,
+# no aux / no fusion. Layer on top of base.yaml:
+#   python scripts/train.py fit --config configs/base.yaml --config configs/experiments/pixel_maps_baseline.yaml
+#
+# NOTE: dict-valued args are replaced wholesale, so each dict below is restated
+# in full (not merged key-by-key with base).
+
+model:
+  init_args:
+    auxiliary_heads:
+      head_s1: false
+      head_s2: false
+      aux_hidden_dim: 256
+    multiscale_fusion:
+      enabled: false
+    upsampling:
+      strategy: pixel_maps
+    loss_weights:
+      ce: 0.5
+      dice: 0.5
+      aux_ce_s2: 0.0
+      aux_dice_s2: 0.0
+      aux_ce_s1: 0.0
+      aux_dice_s1: 0.0
+      dice_smooth: 1.0e-5
+      dice_include_background: false

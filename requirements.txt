@@ -1,0 +1,39 @@
+# Med-SeNaTra dependencies (pinned to the versions in the working env).
+#
+# NOTE: torch, torchvision and natten below are CUDA 11.8 builds. Install them
+# from the appropriate index URLs, then the rest from PyPI:
+#
+#   pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu118
+#   pip install natten==0.17.4+torch250cu118 \
+#       -f https://shi-labs.com/natten/wheels/cu118/torch2.5.0/ --trusted-host shi-labs.com
+#   pip install -r requirements.txt
+#
+# (Adjust the CUDA/torch tags if your setup differs. The NATTEN wheel host currently
+#  serves an expired SSL cert, hence --trusted-host shi-labs.com.)
+
+# --- Deep learning core (CUDA 11.8 wheels — see note above) ---
+torch==2.5.1
+torchvision==0.20.1
+natten==0.17.4
+
+# --- Training framework & CLI ---
+lightning==2.5.5
+jsonargparse[signatures]==4.42.0   # required by LightningCLI subclass mode
+
+# --- Medical imaging, metrics, data ---
+monai==1.5.2
+torchmetrics==1.8.2
+h5py==3.15.1
+numpy==2.1.2
+pyyaml==6.0.3   # used directly by scripts/evaluate.py's --test_sets loader
+scipy==1.15.3   # MONAI's HD95/ASD (scripts/evaluate.py's default metrics) need scipy.ndimage
+
+# --- Experiment tracking (optional) ---
+# Training defaults to a wandb-free CSVLogger. Uncomment and install this only
+# if you opt into configs/experiments/wandb.yaml.
+# wandb==0.22.3
+
+# --- Label-free pretraining diagnostics (optional) ---
+# Only needed if you enable UnsupervisedSegLogger / KNNProbeLogger
+# (src/utils/callbacks.py) in a config — neither is in base.yaml by default.
+# scikit-learn==1.7.2

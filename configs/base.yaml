@@ -1,0 +1,134 @@
+# ============================================================================
+# Default config for Med-SeNaTra segmentation runs.
+#
+# This is the BASE config: sensible defaults for the SeNaTra architecture
+# (efficient grouping + learnt boundary-refinement upsampling + multiscale
+# fusion over two aux heads). Layer experiment configs on top of it — later
+# --config files win:
+#
+#     export PYTHONPATH=/path/to/Med-SeNaTra
+#     python scripts/train.py fit --config configs/base.yaml \
+#                                  --config configs/experiments/<exp>.yaml
+#
+# Override rules (jsonargparse / LightningCLI):
+#   - scalars (lr, img_size, paths, epochs...) override cleanly from a later
+#     --config, or on the CLI: `--model.init_args.lr 1e-4`.
+#   - dict-valued args (loss_weights, upsampling, backbone, multiscale_fusion,
+#     auxiliary_heads) are REPLACED wholesale by a later --config, so restate
+#     the whole dict in an override file. For a single key, prefer the CLI:
+#     `--model.init_args.loss_weights.ce 0.7`.
+# ============================================================================
+
+seed_everything: 0
+
+model:
+  class_path: src.tasks.segmentation.SeNaTraSegmentationModule
+  init_args:
+    variant: "T"
+    img_size: 256
+    patch_size: 4
+    in_channels: 3          # generally 1 for raw MRI; 3 with replicate_channels
+    spatial_dims: 2
+    num_classes: 15
+    lr: 0.00025
+    weight_decay: 0.05
+    warmup_epochs: 20
+    min_lr: 0.000001
+    # ImageNet-pretrained backbone weights will be released after publication;
+    # set load_backbone_ckp: true and backbone_ckpt_path once available.
+    load_backbone_ckp: false
+    backbone_ckpt_path: /path/to/imagenet_pretrained_backbone.ckpt
+    elastic_deform: false
+    verbose: true
+
+    # Deep-supervision heads. head_s2 sits on x_s2 (parent's auxilliary_head_s3),
+    # head_s1 on x_s1 (parent's auxilliary_head_s2).
+    auxiliary_heads:
+      head_s1: true
+      head_s2: true
+      aux_hidden_dim: 256
+
+    # Multiscale fusion over {main, aux_s2, aux_s1} (needs >=2 scales -> aux on).
+    multiscale_fusion:
+      enabled: true
+      mode: spatial
+      hidden_dim: 32
+
+    # Learnt boundary-refinement upsampling. logits_upsample_mode is "bilinear"
+    # (trilinear in 3D) or "nearest"; bilinear is the default.
+    upsampling:
+      strategy: boundary_refinement_head
+      logits_upsample_mode: bilinear
+
+    backbone:
+      num_iters: 3
+      rpb_fix: false
+      efficient_grouping: true   # block-sparse (NATTEN) local grouping in stages 1-2
+
+    # aux_*_s2 -> head on x_s2 (parent aux_*_s3); aux_*_s1 -> head on x_s1 (parent aux_*_s2)
+    loss_weights:
+      ce: 0.5
+      dice: 0.5
+      aux_ce_s2: 2.0
+      aux_dice_s2: 0.0
+      aux_ce_s1: 2.0
+      aux_dice_s1: 0.0
+      dice_smooth: 1.0e-5
+      dice_include_background: false
+
+data:
+  class_path: src.datamodules.datasets.BiomedDataModule
+  init_args:
+    train_path: /path/to/train_data.hdf5
+    val_path: /path/to/val_data_t1.hdf5
+    val_path_2: /path/to/val_data_t2.hdf5
+    shuffle_val: true
+    batch_size: 32
+    num_workers: 6
+    img_size: 256
+    input_mode: replicate_channels   # 'single_channel' or 'replicate_channels'
+    compute_volume_dice: true
+    intensity_augmentation: true      # replaces parent advanced_augmentation
+
+trainer:
+  accelerator: gpu
+  devices: 1
+  max_epochs: 300
+  precision: "16-mixed"
+  log_every_n_steps: 2
+  gradient_clip_val: 1.0
+  benchmark: true
+  check_val_every_n_epoch: 1
+  accumulate_grad_batches: 1
+
+  callbacks:
+    - class_path: lightning.pytorch.callbacks.ModelCheckpoint
+      init_args:
+        monitor: val_dice_epoch
+        mode: max
+        save_top_k: 3
+        save_last: true
+        every_n_epochs: 5
+        filename: senatra-{epoch:02d}-{val_dice_epoch:.4f}
+
+    - class_path: src.utils.callbacks.AttnMapLogger
+      init_args:
+        train_log_every_n_epochs: 3
+        val_log_every_n_epochs: 3
+        max_imgs: 4
+
+    - class_path: src.utils.callbacks.SegVisLogger
+      init_args:
+        train_log_every_n_epochs: 3
+        val_log_every_n_epochs: 3
+        max_imgs: 4
+        num_classes: 15
+
+  # Wandb-free by default (no account/API key needed) — metrics land in
+  # runs/senatra/version_N/metrics.csv, checkpoints in .../version_N/checkpoints/.
+  # Layer configs/experiments/wandb.yaml on top to opt into W&B logging instead.
+  logger:
+    - class_path: lightning.pytorch.loggers.CSVLogger
+      init_args:
+        save_dir: runs/
+        name: senatra
