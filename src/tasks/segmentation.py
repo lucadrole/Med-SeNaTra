@@ -66,7 +66,7 @@ class SeNaTraSegmentationModule(pl.LightningModule):
         warmup_epochs: int = 0,
         min_lr: float = 1e-6,
         backbone_lr_mult: float = 1.0,
-        elastic_deform = True,
+        elastic_deform = False,
     ):
         super().__init__()
         self.save_hyperparameters()
