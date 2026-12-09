@@ -2,25 +2,21 @@
 #
 # Link the best checkpoint in each run folder to <folder>/best.ckpt.
 #
-# Walks every checkpoint folder under a wandb_logs tree and, for each one that
-# contains metric-tagged checkpoints, symlinks the best one to `best.ckpt`.
+# Walks every checkpoint folder under ROOT and, for each one that contains
+# metric-tagged checkpoints, symlinks the best one to `best.ckpt`.
 #
-# "Best" = highest trailing metric value in the filename. Both metrics we save
-# are monitored with mode=max (val_psnr for reconstruction, val_dice_epoch for
-# segmentation), so higher is always better. Files are named like:
-#   senatra-recon-epoch=269-val_psnr=21.5111.ckpt
+# "Best" = highest val_dice_epoch, read from the filename, e.g.
 #   senatra-epoch=249-val_dice_epoch=0.8482.ckpt
-# The value is the number after the last '=' (before .ckpt).
-#
-# `last.ckpt` and any existing `best.ckpt` are ignored when picking the best.
+# (the number after the last '=', before .ckpt). `last.ckpt` and any existing
+# `best.ckpt` are ignored when picking the best.
 #
 # Usage:
 #   scripts/link_best_ckpt.sh [ROOT]
-# ROOT defaults to wandb_logs/senatra. Each */checkpoints dir below ROOT is scanned.
+# ROOT defaults to runs/senatra (CSVLogger); use wandb_logs/senatra for W&B runs.
 
 set -euo pipefail
 
-ROOT="${1:-wandb_logs/senatra}"
+ROOT="${1:-runs/senatra}"
 
 if [[ ! -d "$ROOT" ]]; then
     echo "error: root '$ROOT' is not a directory" >&2

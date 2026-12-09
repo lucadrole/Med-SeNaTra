@@ -98,5 +98,9 @@ test_sets:
     label_filter: [1, 6]  # optional: classes to average HD95/ASD over
 ```
 
+To link the best checkpoint of each run to `best.ckpt` (by `val_dice_epoch`), run
+`scripts/link_best_ckpt.sh [runs/senatra]` and pass
+`--ckpt runs/senatra/version_N/checkpoints/best.ckpt`.
+
 Results are written to `results_per_class.csv` and `results_summary.csv` in
 `--out_dir`. On SLURM: `sbatch scripts/eval_seg.sh <ckpt> [test_sets.yaml] [out_dir]`.

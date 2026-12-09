@@ -1,5 +1,6 @@
 """Evaluate a trained SeNaTraSegmentationModule checkpoint on one or more held-out
-test sets: per-volume Dice/HD95/ASD, same mechanism as senatra's eval_ft_sweep.py.
+test sets: per-volume Dice/HD95/ASD (see
+SeNaTraSegmentationModule._compute_volume_metrics).
 
 Usage:
     python scripts/evaluate.py \

@@ -488,8 +488,8 @@ class SeNaTraSegmentationModule(pl.LightningModule):
 
     def _compute_volume_metrics(self, dataset, metrics=("dice", "hd95", "asd"),
                                  voxel_spacing=1.0, label_filter=None):
-        """Per-volume Dice/HD95/ASD, mirroring senatra's eval_ft_sweep.py so the
-        numbers it reports are comparable. Unlike `_compute_volume_dice`, this
+        """Per-volume Dice/HD95/ASD: each volume is rebuilt from its 2D slices
+        and scored in 3D. Unlike `_compute_volume_dice`, this
         never touches `self.trainer` — it's a plain helper meant to run standalone
         (e.g. from scripts/evaluate.py), not inside a live Lightning Trainer.
         """

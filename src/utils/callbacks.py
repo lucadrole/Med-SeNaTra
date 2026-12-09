@@ -7,7 +7,6 @@ import lightning as L
 from lightning.pytorch.loggers import WandbLogger
 from torchvision.utils import make_grid
 import sys
-from lightning.pytorch.cli import SaveConfigCallback
 import os
 
 try:
@@ -597,43 +596,6 @@ class SegVisLogger3D(L.Callback):
         if batch_idx >= 4:
             return
         self._log(trainer, pl_module, batch, phase="test")
-
-
-class SaveConfigToLogDir(SaveConfigCallback):
-    # not using
-    @torch.no_grad()
-    def setup(self, trainer, pl_module, stage: str) -> None:
-#        if getattr(trainer, "global_rank", 0) != 0:
-#            return
-
-        run_dir = None
-        logger = trainer.logger
-
-        if logger is not None and hasattr(logger, "experiment"):
-            exp = logger.experiment
-
-            # Best: WandB "files" directory (absolute when available)
-            settings = getattr(exp, "settings", None)
-            files_dir = getattr(settings, "files_dir", None) if settings is not None else None
-            if files_dir:
-                run_dir = files_dir
-            else:
-                # Fallback: exp.dir (may be relative!)
-                d = getattr(exp, "dir", None)
-                if d:
-                    if callable(d):
-                        d = d()
-                    run_dir = os.path.abspath(d)
-        if run_dir is None:
-            run_dir = os.path.abspath(trainer.log_dir)
-
-        
-        # hardcoding here 
-        run_dir = os.path.normpath(run_dir).split(os.sep)
-        run_dir = os.path.join(*run_dir[1:])
-
-        self.config_filename = os.path.join(run_dir, "full_config.yaml")
-        super().setup(trainer, pl_module, stage)
 
 
 # ---------------------------------------------------------------------------
