@@ -5,6 +5,10 @@ segmentation. Instead of pooling or strided convolutions, each stage uses a
 content-aware **spatial grouping layer** that merges tokens based on image
 boundaries and semantics, so the encoder produces segmentation masks natively.
 
+The architecture builds on SeNaTra from
+[*Native Segmentation Vision Transformers*](https://research.nvidia.com/labs/dvl/projects/native-segmentation)
+(Brasó, Ošep and Leal-Taixé).
+
 This repository contains the code to train and evaluate the segmentation model.
 
 ## Installation
