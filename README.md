@@ -63,8 +63,14 @@ sbatch scripts/train_seg.sh [configs/experiments/<exp>.yaml]
 Metrics and checkpoints go to `runs/senatra/version_N/`. To log to Weights &
 Biases instead, `pip install wandb` and add `--config configs/experiments/wandb.yaml`.
 
-Training starts from scratch by default. ImageNet-pretrained backbone weights
-will be released after publication (`load_backbone_ckp` / `backbone_ckpt_path`).
+Training starts from scratch by default. To start from the ImageNet-1k
+pretrained SeNaTra-T backbone, download
+[`senatra_t_imagenet1k.ckpt`](https://github.com/lucadrole/Med-SeNaTra/releases/download/v1.0/senatra_t_imagenet1k.ckpt)
+and pass:
+
+```bash
+--model.init_args.load_backbone_ckp true --model.init_args.backbone_ckpt_path /path/to/senatra_t_imagenet1k.ckpt
+```
 
 Tip: elastic deformation augmentation generally does not help SeNaTra-based models.
 

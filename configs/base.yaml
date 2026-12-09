@@ -34,10 +34,10 @@ model:
     weight_decay: 0.05
     warmup_epochs: 20
     min_lr: 0.000001
-    # ImageNet-pretrained backbone weights will be released after publication;
-    # set load_backbone_ckp: true and backbone_ckpt_path once available.
+    # ImageNet-1k pretrained backbone: download senatra_t_imagenet1k.ckpt (see
+    # README), then set load_backbone_ckp: true and point backbone_ckpt_path at it.
     load_backbone_ckp: false
-    backbone_ckpt_path: /path/to/imagenet_pretrained_backbone.ckpt
+    backbone_ckpt_path: /path/to/senatra_t_imagenet1k.ckpt
     elastic_deform: false
     verbose: true
 
